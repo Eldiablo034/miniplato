@@ -1,30 +1,186 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MiniPlato</title><script src="https://telegram.org"></script>
-<style>
-*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#12131a;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-.hdr{background:#1c1e29;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2d3d}
-.pill{font-size:.82rem;background:#282b3b;padding:5px 10px;border-radius:20px}
-.inv{background:#0088cc;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:.82rem;cursor:pointer}
-.main{flex:1;display:flex;flex-direction:column;padding:10px;overflow:hidden}
-.panel{background:#1c1e29;border-radius:16px;padding:12px;margin-bottom:10px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
-.card{background:#262938;padding:14px 6px;border-radius:14px;cursor:pointer;border:1px solid #32364a}
-.icon{font-size:2rem;display:block;margin-bottom:4px}
-.b3{display:grid;grid-template-columns:repeat(3,68px);gap:6px;justify-content:center;margin:10px auto}
-.c3{width:68px;height:68px;background:#282b3b;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:bold;cursor:pointer}
-.b4{display:grid;grid-template-columns:repeat(7,36px);gap:4px;justify-content:center;margin:8px auto}
-.c4{width:36px;height:36px;background:#282b3b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer}
-.mb{display:flex;justify-content:center;gap:15px;margin-top:10px}.mbtn{font-size:2.2rem;padding:10px 16px;border-radius:14px;background:#282b3b;border:none;cursor:pointer}
-.chat{flex:1;background:#1c1e29;border-radius:16px;padding:10px 12px;overflow-y:auto;margin-bottom:8px;font-size:.9rem}
-.msg{margin-bottom:6px}.snd{color:#58a6ff;font-weight:bold}
-.cin{display:flex;gap:8px;margin-bottom:6px}
-input{flex:1;padding:10px 14px;border-radius:20px;border:none;background:#282b3b;color:#fff;outline:none}
-.sbtn{background:#5865f2;color:#fff;border:none;padding:0 16px;border-radius:20px;font-weight:bold;cursor:pointer}
-.nav{display:flex;background:#1c1e29;border-top:1px solid #2a2d3d;height:50px}
-.ni{flex:1;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#8e9297;cursor:pointer}.ni.act{color:#58a6ff;font-weight:bold}
-.rk{display:flex;justify-content:space-between;padding:8px 12px;background:#282b3b;border-radius:10px;margin-bottom:6px}
-.bm{background:#36394c;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:.78rem;margin-left:6px;cursor:pointer}
-</style></head><body>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MiniPlato</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0; background: #12131a; color: #ffffff;
+      display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+    }
+    .hdr {
+      background: #1c1e29; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #2a2d3d;
+    }
+    .pill { font-size: 0.82rem; background: #282b3b; padding: 5px 10px; border-radius: 20px; }
+    .inv {
+      background: #0088cc; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 20px; font-weight: bold; font-size: 0.82rem; cursor: pointer;
+    }
+    .main { flex: 1; display: flex; flex-direction: column; padding: 10px; overflow: hidden; }
+    .panel {
+      background: #1c1e29; border-radius: 16px; padding: 12px;
+      margin-bottom: 10px; text-align: center;
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+    .card {
+      background: #262938; padding: 14px 6px; border-radius: 14px;
+      cursor: pointer; border: 1px solid #32364a;
+    }
+    .icon { font-size: 2rem; display: block; margin-bottom: 4px; }
+    .b3 { display: grid; grid-template-columns: repeat(3, 68px); gap: 6px; justify-content: center; margin: 10px auto; }
+    .c3 {
+      width: 68px; height: 68px; background: #282b3b; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.9rem; font-weight: bold; cursor: pointer;
+    }
+    .b4 { display: grid; grid-template-columns: repeat(7, 36px); gap: 4px; justify-content: center; margin: 8px auto; }
+    .c4 {
+      width: 36px; height: 36px; background: #282b3b; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; cursor: pointer;
+    }
+    .mb { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+    .mbtn { font-size: 2.2rem; padding: 10px 16px; border-radius: 14px; background: #282b3b; border: none; cursor: pointer; }
+    .chat {
+      flex: 1; background: #1c1e29; border-radius: 16px; padding: 10px 12px;
+      overflow-y: auto; margin-bottom: 8px; font-size: 0.9rem;
+    }
+    .msg { margin-bottom: 6px; }
+    .snd { color: #58a6ff; font-weight: bold; }
+    .cin { display: flex; gap: 8px; margin-bottom: 6px; }
+    input {
+      flex: 1; padding: 10px 14px; border-radius: 20px; border: none;
+      background: #282b3b; color: #fff; outline: none;
+    }
+    .sbtn {
+      background: #5865f2; color: #fff; border: none; padding: 0 16px;
+      border-radius: 20px; font-weight: bold; cursor: pointer;
+    }
+    .nav { display: flex; background: #1c1e29; border-top: 1px solid #2a2d3d; height: 50px; }
+    .ni {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; color: #8e9297; cursor: pointer;
+    }
+    .ni.act { color: #58a6ff; font-weight: bold; }
+    .rk {
+      display: flex; justify-content: space-between; padding: 8px 12px;
+      background: #282b3b; border-radius: 10px; margin-bottom: 6px;
+    }
+    .bm {
+      background: #36394c; color: #fff; border: none; padding: 5px 10px;
+      border-radius: 8px; font-size: 0.78rem; margin-left: 6px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hdr">
+    <div class="pill" id="pi">Pronto</div>
+    <button class="inv" onclick="inv()">➕ Sfida Amico</button>
+  </div>
+
+  <div class="main" id="tp">
+    <div class="panel" id="ga"></div>
+    <div class="chat" id="ch"></div>
+    <div class="cin">
+      <input id="ms" placeholder="Scrivi nella stanza..." onkeypress="if(event.key==='Enter') sm()">
+      <button class="sbtn" onclick="sm()">Invia</button>
+    </div>
+  </div>
+
+  <div class="main" id="tr" style="display:none; overflow-y:auto;">
+    <h3 style="margin-top:4px;">🏆 Classifica</h3>
+    <div id="rl">Nessun punto.</div>
+  </div>
+
+  <div class="nav">
+    <div class="ni act" id="np" onclick="st('play')">🎮 Gioca</div>
+    <div class="ni" id="nr" onclick="st('rank')">🏆 Classifica</div>
+  </div>
+
+  <script>
+    var tg = window.Telegram && window.Telegram.WebApp;
+    var u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {id: Math.floor(Math.random()*99999), first_name: "Giocatore"};
+    var rm = new URLSearchParams(window.location.search).get("room") || "globale";
+    var role = "P1", bot = "aggbotto_bot", lastChat = 0;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    function pickGame(g) { send({type: "select_game", game: g}); }
+    function moveTris(i) { send({type: "move_tris", index: i}); }
+    function moveF4(c) { send({type: "move_forza4", col: c}); }
+    function moveMorra(ch) { send({type: "move_morra", choice: ch}); }
+
+    function renderGAME(g, s) {
+      var a = document.getElementById("ga");
+      var mb = '<button class="bm" onclick="pickGame(\'menu\')">🏠</button>';
+      if (g === "menu") {
+        a.innerHTML = '<div><b>Scegli un gioco (' + role + ')</b></div><div class="grid">' +
+          '<div class="card" onclick="pickGame(\'tris\')"><span class="icon">❌⭕</span>Tris</div>' +
+          '<div class="card" onclick="pickGame(\'forza4\')"><span class="icon">🔴🟡</span>Forza 4</div>' +
+          '<div class="card" onclick="pickGame(\'morra\')"><span class="icon">✌️✊</span>Morra</div></div>';
+      } else if (g === "tris") {
+        var h = '<div><b>' + (s.winner ? "🏆 " + s.winner : "Turno: " + s.turn) + '</b><button class="bm" onclick="pickGame(\'tris\')">🔄</button>' + mb + '</div><div class="b3">';
+        s.board.forEach(function(c, i) { h += '<div class="c3" onclick="moveTris(' + i + ')">' + (c || "") + '</div>'; });
+        a.innerHTML = h + '</div>';
+      } else if (g === "forza4") {
+        var h = '<div><b>' + (s.winner ? "🏆 " + s.winner : "Turno: " + s.turn) + '</b><button class="bm" onclick="pickGame(\'forza4\')">🔄</button>' + mb + '</div><div class="b4">';
+        s.board.forEach(function(c, i) { h += '<div class="c4" onclick="moveF4(' + (i%7) + ')">' + (c || "") + '</div>'; });
+        a.innerHTML = h + '</div>';
+      } else if (g === "morra") {
+        var stt = s.winner ? "🏆 " + s.winner + " (" + s.summary + ")" : "Scelte: " + Object.keys(s.choices).length + "/2";
+        a.innerHTML = '<div><b>' + stt + '</b><button class="bm" onclick="pickGame(\'morra\')">🔄</button>' + mb + '</div>' +
+          '<div class="mb"><button class="mbtn" onclick="moveMorra(\'✊\')">✊</button><button class="mbtn" onclick="moveMorra(\'✋\')">✋</button><button class="mbtn" onclick="moveMorra(\'✌️\')">✌️</button></div>';
+      }
+    }
+
+    function send(payload) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/action/" + encodeURIComponent(rm), true);
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          var d = JSON.parse(xhr.responseText);
+          role = d.role; bot = d.botUsername;
+          document.getElementById("pi").innerText = "P1: " + (d.players.P1 || "Libero") + " vs P2: " + (d.players.P2 || "Libero");
+          renderGAME(d.game, d.state);
+          if (d.chat.length !== lastChat) {
+            lastChat = d.chat.length;
+            var c = document.getElementById("ch");
+            c.innerHTML = d.chat.map(function(m) { return '<div class="msg"><span class="snd">' + m.sender + ':</span> ' + m.text + '</div>'; }).join("");
+            c.scrollTop = c.scrollHeight;
+          }
+          var ent = Object.entries(d.leaderboard || {}).sort(function(a, b) { return b[1] - a[1]; });
+          if (ent.length) document.getElementById("rl").innerHTML = ent.map(function(e, i) { return '<div class="rk"><span>#' + (i+1) + ' ' + e[0] + '</span><strong>' + e[1] + ' pt</strong></div>'; }).join("");
+        }
+      };
+      xhr.send(JSON.stringify(Object.assign({uid: u.id, name: u.first_name}, payload)));
+    }
+
+    function inv() {
+      tg.openTelegramLink("https://t.me" + encodeURIComponent("https://t.me" + bot + "?start=" + rm) + "&text=" + encodeURIComponent("Sfida a MiniPlato!"));
+    }
+
+    function st(t) {
+      document.getElementById("tp").style.display = t === "play" ? "flex" : "none";
+      document.getElementById("tr").style.display = t === "rank" ? "block" : "none";
+      document.getElementById("np").className = t === "play" ? "ni act" : "ni";
+      document.getElementById("nr").className = t === "rank" ? "ni act" : "ni";
+    }
+
+    function sm() {
+      var i = document.getElementById("ms");
+      if (i.value.trim()) { send({type: "chat", text: i.value}); i.value = ""; }
+    }
+
+    renderGAME("menu", {});
+    send({type: "sync"});
+    setInterval(function() { send({type: "sync"}); }, 1500);
+  </script>
+</body>
+</html>
