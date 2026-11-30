@@ -1,12 +1,14 @@
 import os, random, asyncio
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo, InlineQueryResultArticle, InputTextMessageContent
+from telegram.ext import Application, CommandHandler, ContextTypes, InlineQueryHandler
 import uvicorn
 
 TOKEN = "9120331377:AAGhfAbd62OoyDYHhFVckkulSZ67UMzD6dA"
 WEB_APP_URL = "https://miniplato.onrender.com"
+BOT_USERNAME = "pletoplatobot"
+
 app = FastAPI()
 rooms, stats = {}, {}
 COLS, VALS = ["R", "B", "G", "Y"], ["1","2","3","4","5","6","7","8","9","+2","🚫"]
@@ -14,7 +16,7 @@ SUITS, RANKS = ["♠", "♥", "♦", "♣"], ["A","2","3","4","5","6","7","8","9
 
 def get_room(rid, title=None):
     if rid not in rooms:
-        rooms[rid] = {"id": rid, "title": title or f"Stanza {rid[-4:]}", "game": "menu", "players": [], "state": {}, "chat": [{"s": "Plato", "t": "Benvenuti!"}]}
+        rooms[rid] = {"id": rid, "title": title or f"Stanza {rid[-4:]}", "game": "menu", "players": [], "state": {}, "chat": [{"s": "Plato", "t": "Benvenuti! Invita amici con il tasto in alto."}]}
     elif title:
         rooms[rid]["title"] = title
     return rooms[rid]
@@ -56,31 +58,46 @@ def init_g(g, room):
 
 HTML = r"""<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><script src="https://telegram.org"></script><style>
 *{box-sizing:border-box;user-select:none}body{font-family:sans-serif;margin:0;background:#0c0d14;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
-.hdr,.nav{background:#161822;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252838}
-.btn{background:#0088cc;color:#fff;border:none;padding:7px 13px;border-radius:20px;font-weight:bold;font-size:.8rem}
-.pl{display:flex;gap:6px;padding:6px 12px;background:#12141d;overflow-x:auto}.chip{background:#1e212e;padding:4px 10px;border-radius:15px;font-size:.75rem;border:1px solid #2c3044}.act{border-color:#06d6a0}
+.hdr,.nav{background:#161822;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252838;gap:6px}
+.btn{background:#0088cc;color:#fff;border:none;padding:7px 11px;border-radius:20px;font-weight:bold;font-size:.76rem;cursor:pointer}
+.pl{display:flex;gap:6px;padding:6px 12px;background:#12141d;overflow-x:auto}.chip{background:#1e212e;padding:4px 10px;border-radius:15px;font-size:.75rem;border:1px solid #2c3044;white-space:nowrap}.act{border-color:#06d6a0}
 .main{flex:1;display:flex;flex-direction:column;padding:10px;overflow:hidden}.box{background:#161822;border-radius:16px;padding:12px;margin-bottom:8px;text-align:center;border:1px solid #252838}
 .felt{background:#132a13;border-color:#2d6a4f}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.card{background:#232636;padding:12px 4px;border-radius:12px;font-weight:bold;font-size:.82rem}.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
-.oc{width:48px;height:70px;border-radius:8px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.card{background:#232636;padding:12px 4px;border-radius:12px;font-weight:bold;font-size:.82rem;cursor:pointer}.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.oc{width:48px;height:70px;border-radius:8px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer}
 .oc-R{background:#e63946}.oc-B{background:#1d70b8}.oc-G{background:#2a9d8f}.oc-Y{background:#f4a261}.oc-W{background:conic-gradient(#e63946,#f4a261,#2a9d8f,#1d70b8)}
 .oval{width:34px;height:46px;background:#fff;border-radius:50%;transform:rotate(20deg);display:flex;align-items:center;justify-content:center;color:#111}
 .pc{width:46px;height:68px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:bold}.red{color:#d90429}.blk{color:#111}
-.b3{display:grid;grid-template-columns:repeat(3,60px);gap:6px;justify-content:center;margin:8px auto}.c3{width:60px;height:60px;background:#232636;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.7rem}
+.b3{display:grid;grid-template-columns:repeat(3,60px);gap:6px;justify-content:center;margin:8px auto}.c3{width:60px;height:60px;background:#232636;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;cursor:pointer}
 .chat{flex:1;background:#161822;border-radius:16px;padding:10px;overflow-y:auto;margin-bottom:8px;font-size:.86rem}.cin{display:flex;gap:8px}
-input{flex:1;padding:9px 14px;border-radius:20px;border:none;background:#232636;color:#fff;outline:none}.ni{flex:1;text-align:center;font-size:.8rem;color:#888}.ni.on{color:#4cc9f0;font-weight:bold}
+input{flex:1;padding:9px 14px;border-radius:20px;border:none;background:#232636;color:#fff;outline:none}.ni{flex:1;text-align:center;font-size:.8rem;color:#888;cursor:pointer}.ni.on{color:#4cc9f0;font-weight:bold}
 .rk{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#161822;border-radius:12px;margin-bottom:6px}
-.mod{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px}.mbox{background:#1b1e2b;padding:18px;border-radius:18px;width:100%;max-width:320px;text-align:center}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}.mbox{background:#1b1e2b;padding:18px;border-radius:18px;width:100%;max-width:320px;text-align:center}
 </style></head><body>
-<div class="hdr"><b id="cn" style="color:#ffd166">🪙 150</b><button class="btn" onclick="document.getElementById('md').style.display='flex'">➕ Crea Stanza</button></div>
+<div class="hdr">
+  <b id="cn" style="color:#ffd166;font-size:.8rem">🪙 150</b>
+  <div>
+    <button class="btn" style="background:#2a9d8f" onclick="inv()">👥 Invita</button>
+    <button class="btn" onclick="document.getElementById('md').style.display='flex'">➕ Stanza</button>
+  </div>
+</div>
 <div class="pl" id="pl"></div>
 <div class="main" id="t1"><div class="box" id="ga"></div><div class="chat" id="ch"></div><div class="cin"><input id="ms" placeholder="Scrivi..." onkeypress="if(event.key==='Enter')sm()"><button class="btn" onclick="sm()">Invia</button></div></div>
 <div class="main" id="t2" style="display:none;overflow-y:auto"><h3>🏠 Stanze Attive</h3><div id="rl"></div></div>
 <div class="nav"><div class="ni on" id="n1" onclick="tab(1)">🎮 Tavolo</div><div class="ni" id="n2" onclick="tab(2)">🏠 Stanze</div></div>
 <div class="mod" id="md"><div class="mbox"><h3>Nuova Stanza</h3><input id="rn" placeholder="Nome stanza..." style="width:100%;margin-bottom:10px"><button class="btn" style="width:100%;padding:10px" onclick="cr()">Crea ed Entra</button><button class="btn" style="width:100%;margin-top:8px;background:#333" onclick="document.getElementById('md').style.display='none'">Chiudi</button></div></div>
 <script>
-var tg=window.Telegram&&window.Telegram.WebApp,u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user:{id:Math.floor(Math.random()*99999),first_name:"Ospite"},rm="lobby",lc=0;
+var tg=window.Telegram&&window.Telegram.WebApp,u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user:{id:Math.floor(Math.random()*99999),first_name:"Ospite"};
+var sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)?tg.initDataUnsafe.start_param:null;
+var rm=sp||new URLSearchParams(location.search).get("room")||"lobby",lc=0;
 if(tg){tg.ready();tg.expand();}
+function inv(){
+  if(tg&&tg.switchInlineQuery){
+    tg.switchInlineQuery("room_"+rm,["users","groups","channels"]);
+  } else {
+    alert("Condividi questo link: https://t.me"+rm);
+  }
+}
 function cr(){var n=document.getElementById("rn").value.trim()||("Stanza "+u.first_name);rm="r_"+Math.floor(1000+Math.random()*9000);lc=0;document.getElementById("md").style.display="none";tab(1);send({type:"create",title:n});}
 function go(id){rm=id;lc=0;tab(1);send({type:"sync"});}
 function tab(x){document.getElementById("t1").style.display=x===1?"flex":"none";document.getElementById("t2").style.display=x===2?"block":"none";document.getElementById("n1").className=x===1?"ni on":"ni";document.getElementById("n2").className=x===2?"ni on":"ni";}
@@ -93,7 +110,8 @@ function rg(g,s){
   else if(g==="bj"){var h='<b>'+(s.w?"🏆 "+s.w:"Punti: "+(s.sc||0)+"/21")+'</b>'+hm+'<div class="hand">';(s.hand||[]).forEach(function(c){h+='<div class="pc '+((c.s==="♥"||c.s==="♦")?"red":"blk")+'">'+c.r+c.s+'</div>';});a.innerHTML=h+'</div>'+(s.w||s.dn?'':'<div style="margin-top:8px"><button class="btn" onclick="send({type:\'bj\',a:\'hit\'})">➕ Carta</button> <button class="btn" style="background:#e63946" onclick="send({type:\'bj\',a:\'stand\'})">✋ Stai</button></div>');}
   else if(g==="tris"){var h='<b>'+(s.w?"🏆 "+s.w:"Turno: "+(s.tn||""))+'</b>'+hm+'<div class="b3">';(s.b||[]).forEach(function(c,i){h+='<div class="c3" onclick="send({type:\'tris\',i:'+i+'})">'+(c||"")+'</div>';});a.innerHTML=h+'</div>';}
 }
-function send(p){var x=new XMLHttpRequest();x.open("POST","/api/"+rm,true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){var d=JSON.parse(x.responseText);document.getElementById("cn").innerText="🪙 "+d.coins+" • "+d.title;document.getElementById("pl").innerHTML=d.players.map(function(p){return'<div class="chip '+(p.t?'act':'')+'">'+p.n+'</div>';}).join("");rg(d.game,d.state);if(d.chat.length!==lc){lc=d.chat.length;var c=document.getElementById("ch");c.innerHTML=d.chat.map(function(m){return'<div><b style="color:#4cc9f0">'+m.s+':</b> '+m.t+'</div>';}).join("");c.scrollTop=c.scrollHeight;}document.getElementById("rl").innerHTML=d.rooms.map(function(r){return'<div class="rk"><div><b>'+r.title+'</b><br><small>👥 '+r.c+' • '+r.g+'</small></div>'+(r.id===rm?'<b style="color:#06d6a0">Qui</b>':'<button class="btn" onclick="go(\''+r.id+'\')">Entra</button>')+'</div>';}).join("");}};x.send(JSON.stringify(Object.assign({uid:String(u.id),name:u.first_name},p)));}
+function send(p){var x=new XMLHttpRequest();x.open("POST","/api/"+rm,true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){var d=JSON.parse(x.responseText);document.getElementById("cn").innerText="🪙 "+d.coins+" • "+d.title;document.getElementById("pl").innerHTML=d.players.map(function(p){return''+p.n+'';}).join("");rg(d.game,d.state);if(d.chat.length!==lc){lc=d.chat.length;var c=document.getElementById("ch");c.innerHTML=d.chat.map(function(m){return''+m.s+': '+m.t+'';}).join("");c.scrollTop=c.scrollHeight;}document.getElementById("rl").innerHTML=d.rooms.map(function(r){return''+r.title+'
+👥 '+r.c+' • '+r.g+''+(r.id===rm?'Qui':'Entra')+'';}).join("");}};x.send(JSON.stringify(Object.assign({uid:String(u.id),name:u.first_name},p)));}
 rg("menu",{});send({type:"sync"});setInterval(function(){send({type:"sync"});},1500);
 """
 @app.get("/")
@@ -103,7 +121,7 @@ return HTMLResponse(HTML)
 async def api(rid: str, req: Request):
 d = await req.json()
 uid, uname, act = str(d.get("uid", "1")), d.get("name", "Giocatore"), d.get("type")
-room = get_room(rid, d.get("title") if act == "create" else None) 
+room = get_room(rid, d.get("title") if act == "create" else None)
 if uid not in stats:
 stats[uid] = 150
 for k, v in rooms.items():
@@ -183,11 +201,25 @@ return JSONResponse({
 "chat": room["chat"], "rooms": [{"id": r["id"], "title": r["title"], "c": len(r["players"]), "g": r["game"]} for r in rooms.values()]
 })
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-kb = [[InlineKeyboardButton("🎮 Entra su MiniPlato", web_app=WebAppInfo(url=WEB_APP_URL))]]
-await update.message.reply_text("🎲 MiniPlato pronto! Entra o crea una stanza:", parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(kb))
+rid = next(iter(context.args), "lobby")
+kb = [[InlineKeyboardButton("🎮 Entra nella Stanza Plato", web_app=WebAppInfo(url=f"{WEB_APP_URL}?room={rid}"))]]
+await update.message.reply_text("🎲 MiniPlato pronto! Entra per giocare:", parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(kb))
+async def inline_inv(update: Update, context: ContextTypes.DEFAULT_TYPE):
+q = update.inline_query.query
+rid = q.replace("room_", "") if q.startswith("room_") else "lobby"
+kb = [[InlineKeyboardButton("🎮 Unisciti alla mia Stanza!", url=f"t.me{BOT_USERNAME}?start={rid}")]]
+res = [InlineQueryResultArticle(
+id="1",
+title="🎲 Invita nella tua Stanza Plato",
+description="Tocca qui per inviare l'invito in questa chat!",
+input_message_content=InputTextMessageContent("🎲 Ti ho invitato a giocare su MiniPlato!\nTocca il pulsante qui sotto per entrare nella mia stanza:"),
+reply_markup=InlineKeyboardMarkup(kb)
+)]
+await update.inline_query.answer(res, cache_time=1)
 async def main():
 ptb = Application.builder().token(TOKEN).build()
 ptb.add_handler(CommandHandler("start", start))
+ptb.add_handler(InlineQueryHandler(inline_inv))
 await ptb.initialize()
 await ptb.start()
 await ptb.updater.start_polling()
