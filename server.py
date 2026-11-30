@@ -10,13 +10,23 @@ WEB_APP_URL = "https://miniplato.onrender.com"
 BOT_USERNAME = "pletoplatobot"
 
 app = FastAPI()
-rooms, stats = {}, {}
-COLS, VALS = ["R", "B", "G", "Y"], ["1","2","3","4","5","6","7","8","9","+2","🚫"]
-SUITS, RANKS = ["♠", "♥", "♦", "♣"], ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]
+rooms = {}
+stats = {}
+COLS = ["R", "B", "G", "Y"]
+VALS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "+2", "🚫"]
+SUITS = ["♠", "♥", "♦", "♣"]
+RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 
 def get_room(rid, title=None):
     if rid not in rooms:
-        rooms[rid] = {"id": rid, "title": title or f"Stanza {rid[-4:]}", "game": "menu", "players": [], "state": {}, "chat": [{"s": "Plato", "t": "Benvenuti! Invita amici con il tasto in alto."}]}
+        rooms[rid] = {
+            "id": rid,
+            "title": title or f"Stanza {rid[-4:]}",
+            "game": "menu",
+            "players": [],
+            "state": {},
+            "chat": [{"s": "Plato", "t": "Benvenuti! Usa Invita per aggiungere amici."}]
+        }
     elif title:
         rooms[rid]["title"] = title
     return rooms[rid]
@@ -30,28 +40,43 @@ def nxt_p(room, uid, skip=False):
     if uid not in u:
         return next(iter(u), None)
     step = 2 if (skip and len(u) > 2) else 1
-    return u[(u.index(uid) + step) % len(u)]
+    idx = (u.index(uid) + step) % len(u)
+    return u[idx]
 
 def draw_o():
-    return {"c": "W", "v": "🌈"} if random.random() < 0.15 else {"c": random.choice(COLS), "v": random.choice(VALS)}
+    if random.random() < 0.15:
+        return {"c": "W", "v": "🌈"}
+    return {"c": random.choice(COLS), "v": random.choice(VALS)}
 
 def draw_b():
     return {"s": random.choice(SUITS), "r": random.choice(RANKS)}
 
 def bj_pts(h):
-    t = sum(10 if c["r"] in "JQK" else (11 if c["r"] == "A" else int(c["r"])) for c in h)
-    a = sum(1 for c in h if c["r"] == "A")
-    while t > 21 and a:
+    t = 0
+    a = 0
+    for c in h:
+        r = c["r"]
+        if r in ["J", "Q", "K"]:
+            t += 10
+        elif r == "A":
+            t += 11
+            a += 1
+        else:
+            t += int(r)
+    while t > 21 and a > 0:
         t -= 10
         a -= 1
     return t
 
 def init_g(g, room):
-    u0 = next(iter(room["players"]), {}).get("uid")
+    first = next(iter(room["players"]), {})
+    u0 = first.get("uid")
     if g == "ocho":
-        return {"top": {"c": random.choice(COLS), "v": "5"}, "hands": {p["uid"]: [draw_o() for _ in range(5)] for p in room["players"]}, "turn": u0, "w": None}
+        hands = {p["uid"]: [draw_o() for _ in range(5)] for p in room["players"]}
+        return {"top": {"c": random.choice(COLS), "v": "5"}, "hands": hands, "turn": u0, "w": None}
     if g == "bj":
-        return {"hands": {p["uid"]: [draw_b(), draw_b()] for p in room["players"]}, "done": [], "w": None}
+        hands = {p["uid"]: [draw_b(), draw_b()] for p in room["players"]}
+        return {"hands": hands, "done": [], "w": None}
     if g == "tris":
         return {"b": [None] * 9, "turn": u0, "w": None}
     return {}
@@ -95,7 +120,7 @@ function inv(){
   if(tg&&tg.switchInlineQuery){
     tg.switchInlineQuery("room_"+rm,["users","groups","channels"]);
   } else {
-    alert("Condividi questo link: https://t.me"+rm);
+    alert("Condividi link: https://t.me"+rm);
   }
 }
 function cr(){var n=document.getElementById("rn").value.trim()||("Stanza "+u.first_name);rm="r_"+Math.floor(1000+Math.random()*9000);lc=0;document.getElementById("md").style.display="none";tab(1);send({type:"create",title:n});}
@@ -110,6 +135,7 @@ function rg(g,s){
   else if(g==="bj"){var h='<b>'+(s.w?"🏆 "+s.w:"Punti: "+(s.sc||0)+"/21")+'</b>'+hm+'<div class="hand">';(s.hand||[]).forEach(function(c){h+='<div class="pc '+((c.s==="♥"||c.s==="♦")?"red":"blk")+'">'+c.r+c.s+'</div>';});a.innerHTML=h+'</div>'+(s.w||s.dn?'':'<div style="margin-top:8px"><button class="btn" onclick="send({type:\'bj\',a:\'hit\'})">➕ Carta</button> <button class="btn" style="background:#e63946" onclick="send({type:\'bj\',a:\'stand\'})">✋ Stai</button></div>');}
   else if(g==="tris"){var h='<b>'+(s.w?"🏆 "+s.w:"Turno: "+(s.tn||""))+'</b>'+hm+'<div class="b3">';(s.b||[]).forEach(function(c,i){h+='<div class="c3" onclick="send({type:\'tris\',i:'+i+'})">'+(c||"")+'</div>';});a.innerHTML=h+'</div>';}
 }
+
 function send(p){var x=new XMLHttpRequest();x.open("POST","/api/"+rm,true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){var d=JSON.parse(x.responseText);document.getElementById("cn").innerText="🪙 "+d.coins+" • "+d.title;document.getElementById("pl").innerHTML=d.players.map(function(p){return''+p.n+'';}).join("");rg(d.game,d.state);if(d.chat.length!==lc){lc=d.chat.length;var c=document.getElementById("ch");c.innerHTML=d.chat.map(function(m){return''+m.s+': '+m.t+'';}).join("");c.scrollTop=c.scrollHeight;}document.getElementById("rl").innerHTML=d.rooms.map(function(r){return''+r.title+'
 👥 '+r.c+' • '+r.g+''+(r.id===rm?'Qui':'Entra')+'';}).join("");}};x.send(JSON.stringify(Object.assign({uid:String(u.id),name:u.first_name},p)));}
 rg("menu",{});send({type:"sync"});setInterval(function(){send({type:"sync"});},1500);
@@ -120,7 +146,9 @@ return HTMLResponse(HTML)
 @app.post("/api/{rid}")
 async def api(rid: str, req: Request):
 d = await req.json()
-uid, uname, act = str(d.get("uid", "1")), d.get("name", "Giocatore"), d.get("type")
+uid = str(d.get("uid", "1"))
+uname = d.get("name", "Giocatore")
+act = d.get("type")
 room = get_room(rid, d.get("title") if act == "create" else None)
 if uid not in stats:
 stats[uid] = 150
@@ -145,10 +173,11 @@ st["hands"][uid].append(draw_o())
 st["turn"] = nxt_p(room, uid)
 else:
 hd = st["hands"][uid]
-c = hd[d["i"]]
+idx_c = d["i"]
+c = hd[idx_c]
 top = st["top"]
 if c["c"] == "W" or top["c"] == "W" or c["c"] == top["c"] or c["v"] == top["v"]:
-hd.pop(d["i"])
+hd.pop(idx_c)
 st["top"] = c
 if not hd:
 st["w"] = f"Vince {uname}!"
@@ -169,7 +198,11 @@ st["done"].append(uid)
 else:
 st["done"].append(uid)
 if len(st["done"]) >= len(room["players"]):
-valid = [(bj_pts(st["hands"].get(p["uid"], [])), p["uid"], p["name"]) for p in room["players"] if bj_pts(st["hands"].get(p["uid"], [])) <= 21]
+valid = []
+for p in room["players"]:
+sc = bj_pts(st["hands"].get(p["uid"], []))
+if sc <= 21:
+valid.append((sc, p["uid"], p["name"]))
 if valid:
 pts, wuid, wname = max(valid)
 st["w"] = f"Vince {wname} ({pts} pt)!"
@@ -177,8 +210,10 @@ stats[wuid] += 50
 else:
 st["w"] = "Tutti sballati!"
 elif act == "tris" and not st.get("w") and st.get("turn") == uid:
-if st["b"][d["i"]] is None:
-st["b"][d["i"]] = "❌" if [p["uid"] for p in room["players"]].index(uid) % 2 == 0 else "⭕"
+idx_t = d["i"]
+if st["b"][idx_t] is None:
+uids_list = [p["uid"] for p in room["players"]]
+st["b"][idx_t] = "❌" if uids_list.index(uid) % 2 == 0 else "⭕"
 for x, y, z in [(0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),(2,5,8),(0,4,8),(2,4,6)]:
 if st["b"][x] and st["b"][x] == st["b"][y] == st["b"][z]:
 st["w"] = f"Vince {uname}!"
@@ -196,9 +231,13 @@ ss["hand"] = h
 ss["sc"] = bj_pts(h)
 ss["dn"] = uid in st.get("done", [])
 return JSONResponse({
-"title": room["title"], "game": room["game"], "state": ss, "coins": stats[uid],
+"title": room["title"],
+"game": room["game"],
+"state": ss,
+"coins": stats[uid],
 "players": [{"n": p["name"], "t": st.get("turn") == p["uid"]} for p in room["players"]],
-"chat": room["chat"], "rooms": [{"id": r["id"], "title": r["title"], "c": len(r["players"]), "g": r["game"]} for r in rooms.values()]
+"chat": room["chat"],
+"rooms": [{"id": r["id"], "title": r["title"], "c": len(r["players"]), "g": r["game"]} for r in rooms.values()]
 })
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 rid = next(iter(context.args), "lobby")
@@ -222,7 +261,8 @@ ptb.add_handler(CommandHandler("start", start))
 ptb.add_handler(InlineQueryHandler(inline_inv))
 await ptb.initialize()
 await ptb.start()
-await ptb.updater.start_polling()
-await uvicorn.Server(uvicorn.Config(app, host="0.0.0.0", port=int(os.environ.get("PORT", 3000)))).serve()
+await ptb.updater.start_polling(drop_pending_updates=True)
+port = int(os.environ.get("PORT", 3000))
+await uvicorn.Server(uvicorn.Config(app, host="0.0.0.0", port=port)).serve()
 if name == "main":
 asyncio.run(main())
