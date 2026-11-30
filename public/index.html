@@ -1,186 +1,81 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MiniPlato</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      margin: 0; background: #12131a; color: #ffffff;
-      display: flex; flex-direction: column; height: 100vh; overflow: hidden;
-    }
-    .hdr {
-      background: #1c1e29; padding: 10px 14px;
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #2a2d3d;
-    }
-    .pill { font-size: 0.82rem; background: #282b3b; padding: 5px 10px; border-radius: 20px; }
-    .inv {
-      background: #0088cc; color: #fff; border: none; padding: 6px 12px;
-      border-radius: 20px; font-weight: bold; font-size: 0.82rem; cursor: pointer;
-    }
-    .main { flex: 1; display: flex; flex-direction: column; padding: 10px; overflow: hidden; }
-    .panel {
-      background: #1c1e29; border-radius: 16px; padding: 12px;
-      margin-bottom: 10px; text-align: center;
-    }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
-    .card {
-      background: #262938; padding: 14px 6px; border-radius: 14px;
-      cursor: pointer; border: 1px solid #32364a;
-    }
-    .icon { font-size: 2rem; display: block; margin-bottom: 4px; }
-    .b3 { display: grid; grid-template-columns: repeat(3, 68px); gap: 6px; justify-content: center; margin: 10px auto; }
-    .c3 {
-      width: 68px; height: 68px; background: #282b3b; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.9rem; font-weight: bold; cursor: pointer;
-    }
-    .b4 { display: grid; grid-template-columns: repeat(7, 36px); gap: 4px; justify-content: center; margin: 8px auto; }
-    .c4 {
-      width: 36px; height: 36px; background: #282b3b; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem; cursor: pointer;
-    }
-    .mb { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
-    .mbtn { font-size: 2.2rem; padding: 10px 16px; border-radius: 14px; background: #282b3b; border: none; cursor: pointer; }
-    .chat {
-      flex: 1; background: #1c1e29; border-radius: 16px; padding: 10px 12px;
-      overflow-y: auto; margin-bottom: 8px; font-size: 0.9rem;
-    }
-    .msg { margin-bottom: 6px; }
-    .snd { color: #58a6ff; font-weight: bold; }
-    .cin { display: flex; gap: 8px; margin-bottom: 6px; }
-    input {
-      flex: 1; padding: 10px 14px; border-radius: 20px; border: none;
-      background: #282b3b; color: #fff; outline: none;
-    }
-    .sbtn {
-      background: #5865f2; color: #fff; border: none; padding: 0 16px;
-      border-radius: 20px; font-weight: bold; cursor: pointer;
-    }
-    .nav { display: flex; background: #1c1e29; border-top: 1px solid #2a2d3d; height: 50px; }
-    .ni {
-      flex: 1; display: flex; align-items: center; justify-content: center;
-      font-size: 0.8rem; color: #8e9297; cursor: pointer;
-    }
-    .ni.act { color: #58a6ff; font-weight: bold; }
-    .rk {
-      display: flex; justify-content: space-between; padding: 8px 12px;
-      background: #282b3b; border-radius: 10px; margin-bottom: 6px;
-    }
-    .bm {
-      background: #36394c; color: #fff; border: none; padding: 5px 10px;
-      border-radius: 8px; font-size: 0.78rem; margin-left: 6px; cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MiniPlato</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;user-select:none}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin:0;background:#0c0d14;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.hdr,.nav{background:#161822;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252838;gap:6px}
+.btn{background:#0088cc;color:#fff;border:none;padding:7px 11px;border-radius:20px;font-weight:bold;font-size:.76rem;cursor:pointer}
+.pl{display:flex;gap:6px;padding:6px 12px;background:#12141d;overflow-x:auto}
+.chip{background:#1e212e;padding:4px 10px;border-radius:15px;font-size:.75rem;border:1px solid #2c3044;white-space:nowrap}
+.act{border-color:#06d6a0}
+.main{flex:1;display:flex;flex-direction:column;padding:10px;overflow:hidden}
+.box{background:#161822;border-radius:16px;padding:12px;margin-bottom:8px;text-align:center;border:1px solid #252838}
+.felt{background:#132a13;border-color:#2d6a4f}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.card{background:#232636;padding:12px 4px;border-radius:12px;font-weight:bold;font-size:.82rem;cursor:pointer}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.oc{width:48px;height:70px;border-radius:8px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer}
+.oc-R{background:#e63946}.oc-B{background:#1d70b8}.oc-G{background:#2a9d8f}.oc-Y{background:#f4a261}.oc-W{background:conic-gradient(#e63946,#f4a261,#2a9d8f,#1d70b8)}
+.oval{width:34px;height:46px;background:#fff;border-radius:50%;transform:rotate(20deg);display:flex;align-items:center;justify-content:center;color:#111}
+.pc{width:46px;height:68px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:bold}
+.red{color:#d90429}.blk{color:#111}
+.b3{display:grid;grid-template-columns:repeat(3,60px);gap:6px;justify-content:center;margin:8px auto}
+.c3{width:60px;height:60px;background:#232636;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;cursor:pointer}
+.chat{flex:1;background:#161822;border-radius:16px;padding:10px;overflow-y:auto;margin-bottom:8px;font-size:.86rem}
+.cin{display:flex;gap:8px}
+input{flex:1;padding:9px 14px;border-radius:20px;border:none;background:#232636;color:#fff;outline:none}
+.ni{flex:1;text-align:center;font-size:.8rem;color:#888;cursor:pointer}.ni.on{color:#4cc9f0;font-weight:bold}
+.rk{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#161822;border-radius:12px;margin-bottom:6px}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
+.mbox{background:#1b1e2b;padding:18px;border-radius:18px;width:100%;max-width:320px;text-align:center}
+</style>
 </head>
 <body>
-
-  <div class="hdr">
-    <div class="pill" id="pi">Pronto</div>
-    <button class="inv" onclick="inv()">➕ Sfida Amico</button>
+<div class="hdr">
+  <b id="cn" style="color:#ffd166;font-size:.8rem">🪙 150</b>
+  <div>
+    <button class="btn" style="background:#2a9d8f" onclick="inv()">👥 Invita</button>
+    <button class="btn" onclick="document.getElementById('md').style.display='flex'">➕ Stanza</button>
   </div>
-
-  <div class="main" id="tp">
-    <div class="panel" id="ga"></div>
-    <div class="chat" id="ch"></div>
-    <div class="cin">
-      <input id="ms" placeholder="Scrivi nella stanza..." onkeypress="if(event.key==='Enter') sm()">
-      <button class="sbtn" onclick="sm()">Invia</button>
-    </div>
-  </div>
-
-  <div class="main" id="tr" style="display:none; overflow-y:auto;">
-    <h3 style="margin-top:4px;">🏆 Classifica</h3>
-    <div id="rl">Nessun punto.</div>
-  </div>
-
-  <div class="nav">
-    <div class="ni act" id="np" onclick="st('play')">🎮 Gioca</div>
-    <div class="ni" id="nr" onclick="st('rank')">🏆 Classifica</div>
-  </div>
-
-  <script>
-    var tg = window.Telegram && window.Telegram.WebApp;
-    var u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {id: Math.floor(Math.random()*99999), first_name: "Giocatore"};
-    var rm = new URLSearchParams(window.location.search).get("room") || "globale";
-    var role = "P1", bot = "aggbotto_bot", lastChat = 0;
-    if (tg) { tg.ready(); tg.expand(); }
-
-    function pickGame(g) { send({type: "select_game", game: g}); }
-    function moveTris(i) { send({type: "move_tris", index: i}); }
-    function moveF4(c) { send({type: "move_forza4", col: c}); }
-    function moveMorra(ch) { send({type: "move_morra", choice: ch}); }
-
-    function renderGAME(g, s) {
-      var a = document.getElementById("ga");
-      var mb = '<button class="bm" onclick="pickGame(\'menu\')">🏠</button>';
-      if (g === "menu") {
-        a.innerHTML = '<div><b>Scegli un gioco (' + role + ')</b></div><div class="grid">' +
-          '<div class="card" onclick="pickGame(\'tris\')"><span class="icon">❌⭕</span>Tris</div>' +
-          '<div class="card" onclick="pickGame(\'forza4\')"><span class="icon">🔴🟡</span>Forza 4</div>' +
-          '<div class="card" onclick="pickGame(\'morra\')"><span class="icon">✌️✊</span>Morra</div></div>';
-      } else if (g === "tris") {
-        var h = '<div><b>' + (s.winner ? "🏆 " + s.winner : "Turno: " + s.turn) + '</b><button class="bm" onclick="pickGame(\'tris\')">🔄</button>' + mb + '</div><div class="b3">';
-        s.board.forEach(function(c, i) { h += '<div class="c3" onclick="moveTris(' + i + ')">' + (c || "") + '</div>'; });
-        a.innerHTML = h + '</div>';
-      } else if (g === "forza4") {
-        var h = '<div><b>' + (s.winner ? "🏆 " + s.winner : "Turno: " + s.turn) + '</b><button class="bm" onclick="pickGame(\'forza4\')">🔄</button>' + mb + '</div><div class="b4">';
-        s.board.forEach(function(c, i) { h += '<div class="c4" onclick="moveF4(' + (i%7) + ')">' + (c || "") + '</div>'; });
-        a.innerHTML = h + '</div>';
-      } else if (g === "morra") {
-        var stt = s.winner ? "🏆 " + s.winner + " (" + s.summary + ")" : "Scelte: " + Object.keys(s.choices).length + "/2";
-        a.innerHTML = '<div><b>' + stt + '</b><button class="bm" onclick="pickGame(\'morra\')">🔄</button>' + mb + '</div>' +
-          '<div class="mb"><button class="mbtn" onclick="moveMorra(\'✊\')">✊</button><button class="mbtn" onclick="moveMorra(\'✋\')">✋</button><button class="mbtn" onclick="moveMorra(\'✌️\')">✌️</button></div>';
-      }
-    }
-
-    function send(payload) {
-      var xhr = new XMLHttpRequest();
-      xhr.open("POST", "/api/action/" + encodeURIComponent(rm), true);
-      xhr.setRequestHeader("Content-Type", "application/json");
-      xhr.onreadystatechange = function() {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-          var d = JSON.parse(xhr.responseText);
-          role = d.role; bot = d.botUsername;
-          document.getElementById("pi").innerText = "P1: " + (d.players.P1 || "Libero") + " vs P2: " + (d.players.P2 || "Libero");
-          renderGAME(d.game, d.state);
-          if (d.chat.length !== lastChat) {
-            lastChat = d.chat.length;
-            var c = document.getElementById("ch");
-            c.innerHTML = d.chat.map(function(m) { return '<div class="msg"><span class="snd">' + m.sender + ':</span> ' + m.text + '</div>'; }).join("");
-            c.scrollTop = c.scrollHeight;
-          }
-          var ent = Object.entries(d.leaderboard || {}).sort(function(a, b) { return b[1] - a[1]; });
-          if (ent.length) document.getElementById("rl").innerHTML = ent.map(function(e, i) { return '<div class="rk"><span>#' + (i+1) + ' ' + e[0] + '</span><strong>' + e[1] + ' pt</strong></div>'; }).join("");
-        }
-      };
-      xhr.send(JSON.stringify(Object.assign({uid: u.id, name: u.first_name}, payload)));
-    }
-
-    function inv() {
-      tg.openTelegramLink("https://t.me" + encodeURIComponent("https://t.me" + bot + "?start=" + rm) + "&text=" + encodeURIComponent("Sfida a MiniPlato!"));
-    }
-
-    function st(t) {
-      document.getElementById("tp").style.display = t === "play" ? "flex" : "none";
-      document.getElementById("tr").style.display = t === "rank" ? "block" : "none";
-      document.getElementById("np").className = t === "play" ? "ni act" : "ni";
-      document.getElementById("nr").className = t === "rank" ? "ni act" : "ni";
-    }
-
-    function sm() {
-      var i = document.getElementById("ms");
-      if (i.value.trim()) { send({type: "chat", text: i.value}); i.value = ""; }
-    }
-
-    renderGAME("menu", {});
-    send({type: "sync"});
-    setInterval(function() { send({type: "sync"}); }, 1500);
-  </script>
+</div>
+<div class="pl" id="pl"></div>
+<div class="main" id="t1">
+  <div class="box" id="ga"></div>
+  <div class="chat" id="ch"></div>
+  <div class="cin"><input id="ms" placeholder="Scrivi..." onkeypress="if(event.key==='Enter')sm()"><button class="btn" onclick="sm()">Invia</button></div>
+</div>
+<div class="main" id="t2" style="display:none;overflow-y:auto"><h3>🏠 Stanze Attive</h3><div id="rl"></div></div>
+<div class="nav"><div class="ni on" id="n1" onclick="tab(1)">🎮 Tavolo</div><div class="ni" id="n2" onclick="tab(2)">🏠 Stanze</div></div>
+<div class="mod" id="md"><div class="mbox"><h3>Nuova Stanza</h3><input id="rn" placeholder="Nome stanza..." style="width:100%;margin-bottom:10px"><button class="btn" style="width:100%;padding:10px" onclick="cr()">Crea ed Entra</button><button class="btn" style="width:100%;margin-top:8px;background:#333" onclick="document.getElementById('md').style.display='none'">Chiudi</button></div></div>
+<script>
+var tg=window.Telegram&&window.Telegram.WebApp;
+var u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user:{id:Math.floor(Math.random()*99999),first_name:"Ospite"};
+var sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)?tg.initDataUnsafe.start_param:null;
+var rm=sp||new URLSearchParams(location.search).get("room")||"lobby",lc=0;
+if(tg){tg.ready();tg.expand();}
+function inv(){
+  if(tg&&tg.switchInlineQuery){tg.switchInlineQuery("room_"+rm,["users","groups","channels"]);}
+  else{alert("Condividi link: https://t.me"+rm);}
+}
+function cr(){var n=document.getElementById("rn").value.trim()||("Stanza "+u.first_name);rm="r_"+Math.floor(1000+Math.random()*9000);lc=0;document.getElementById("md").style.display="none";tab(1);send({type:"create",title:n});}
+function go(id){rm=id;lc=0;tab(1);send({type:"sync"});}
+function tab(x){document.getElementById("t1").style.display=x===1?"flex":"none";document.getElementById("t2").style.display=x===2?"block":"none";document.getElementById("n1").className=x===1?"ni on":"ni";document.getElementById("n2").className=x===2?"ni on":"ni";}
+function sm(){var i=document.getElementById("ms");if(i.value.trim()){send({type:"chat",text:i.value});i.value="";}}
+function rg(g,s){
+  var a=document.getElementById("ga"),hm='<button class="btn" style="background:#333;margin-left:6px" onclick="send({type:\'game\',g:\'menu\'})">🏠</button>';
+  a.className=(g==="ocho"||g==="bj")?"box felt":"box";
+  if(g==="menu")a.innerHTML='<b>Sala Giochi</b><div class="grid"><div class="card" onclick="send({type:\'game\',g:\'ocho\'})">🃏<br>Ocho</div><div class="card" onclick="send({type:\'game\',g:\'bj\'})">♠️<br>Blackjack</div><div class="card" onclick="send({type:\'game\',g:\'tris\'})">❌<br>Tris</div></div>';
+  else if(g==="ocho"){var h='<b>'+(s.w?"🏆 "+s.w:"Turno: "+(s.tn||""))+'</b>'+hm+'<div class="hand">'+(s.top?'<div class="oc oc-'+s.top.c+'"><div class="oval">'+s.top.v+'</div></div>':'')+'<div class="oc" style="background:#252838" onclick="send({type:\'ocho\',draw:1})"><div class="oval" style="font-size:.7rem">PESCA</div></div></div><div class="hand">';(s.hand||[]).forEach(function(c,i){h+='<div class="oc oc-'+c.c+'" onclick="send({type:\'ocho\',i:'+i+'})"><div class="oval">'+c.v+'</div></div>';});a.innerHTML=h+'</div>';}
+  else if(g==="bj"){var h='<b>'+(s.w?"🏆 "+s.w:"Punti: "+(s.sc||0)+"/21")+'</b>'+hm+'<div class="hand">';(s.hand||[]).forEach(function(c){h+='<div class="pc '+((c.s==="♥"||c.s==="♦")?"red":"blk")+'">'+c.r+c.s+'</div>';});a.innerHTML=h+'</div>'+(s.w||s.dn?'':'<div style="margin-top:8px"><button class="btn" onclick="send({type:\'bj\',a:\'hit\'})">➕ Carta</button> <button class="btn" style="background:#e63946" onclick="send({type:\'bj\',a:\'stand\'})">✋ Stai</button></div>');}
+  else if(g==="tris"){var h='<b>'+(s.w?"🏆 "+s.w:"Turno: "+(s.tn||""))+'</b>'+hm+'<div class="b3">';(s.b||[]).forEach(function(c,i){h+='<div class="c3" onclick="send({type:\'tris\',i:'+i+'})">'+(c||"")+'</div>';});a.innerHTML=h+'</div>';}
+}
+function send(p){var x=new XMLHttpRequest();x.open("POST","/api/"+rm,true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){var d=JSON.parse(x.responseText);document.getElementById("cn").innerText="🪙 "+d.coins+" • "+d.title;document.getElementById("pl").innerHTML=d.players.map(function(p){return'<div class="chip '+(p.t?'act':'')+'">'+p.n+'</div>';}).join("");rg(d.game,d.state);if(d.chat.length!==lc){lc=d.chat.length;var c=document.getElementById("ch");c.innerHTML=d.chat.map(function(m){return'<div><b style="color:#4cc9f0">'+m.s+':</b> '+m.t+'</div>';}).join("");c.scrollTop=c.scrollHeight;}document.getElementById("rl").innerHTML=d.rooms.map(function(r){return'<div class="rk"><div><b>'+r.title+'</b><br><small>👥 '+r.c+' • '+r.g+'</small></div>'+(r.id===rm?'<b style="color:#06d6a0">Qui</b>':'<button class="btn" onclick="go(\''+r.id+'\')">Entra</button>')+'</div>';}).join("");}};x.send(JSON.stringify(Object.assign({uid:String(u.id),name:u.first_name},p)));}
+rg("menu",{});send({type:"sync"});setInterval(function(){send({type:"sync"});},1500);
+</script>
 </body>
 </html>
