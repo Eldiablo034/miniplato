@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MiniPlato</title><script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#12131a;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.hdr{background:#1c1e29;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2d3d}
+.pill{font-size:.82rem;background:#282b3b;padding:5px 10px;border-radius:20px}
+.inv{background:#0088cc;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:.82rem;cursor:pointer}
+.main{flex:1;display:flex;flex-direction:column;padding:10px;overflow:hidden}
+.panel{background:#1c1e29;border-radius:16px;padding:12px;margin-bottom:10px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.card{background:#262938;padding:14px 6px;border-radius:14px;cursor:pointer;border:1px solid #32364a}
+.icon{font-size:2rem;display:block;margin-bottom:4px}
+.b3{display:grid;grid-template-columns:repeat(3,68px);gap:6px;justify-content:center;margin:10px auto}
+.c3{width:68px;height:68px;background:#282b3b;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:bold;cursor:pointer}
+.b4{display:grid;grid-template-columns:repeat(7,36px);gap:4px;justify-content:center;margin:8px auto}
+.c4{width:36px;height:36px;background:#282b3b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer}
+.mb{display:flex;justify-content:center;gap:15px;margin-top:10px}.mbtn{font-size:2.2rem;padding:10px 16px;border-radius:14px;background:#282b3b;border:none;cursor:pointer}
+.chat{flex:1;background:#1c1e29;border-radius:16px;padding:10px 12px;overflow-y:auto;margin-bottom:8px;font-size:.9rem}
+.msg{margin-bottom:6px}.snd{color:#58a6ff;font-weight:bold}
+.cin{display:flex;gap:8px;margin-bottom:6px}
+input{flex:1;padding:10px 14px;border-radius:20px;border:none;background:#282b3b;color:#fff;outline:none}
+.sbtn{background:#5865f2;color:#fff;border:none;padding:0 16px;border-radius:20px;font-weight:bold;cursor:pointer}
+.nav{display:flex;background:#1c1e29;border-top:1px solid #2a2d3d;height:50px}
+.ni{flex:1;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#8e9297;cursor:pointer}.ni.act{color:#58a6ff;font-weight:bold}
+.rk{display:flex;justify-content:space-between;padding:8px 12px;background:#282b3b;border-radius:10px;margin-bottom:6px}
+.bm{background:#36394c;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:.78rem;margin-left:6px;cursor:pointer}
+</style></head><body>
