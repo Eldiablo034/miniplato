@@ -1,3 +1,94 @@
+import os, random, asyncio
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+from telegram.ext import Application, CommandHandler, ContextTypes
+import uvicorn
+
+TOKEN = "9120331377:AAGhfAbd62OoyDYHhFVckkulSZ67UMzD6dA"
+WEB_APP_URL = "https://onrender.com"
+BOT_USERNAME = "aggbotto_bot"
+
+app = FastAPI()
+rooms, stats = {}, {}
+OCHO_COLS = ["R", "B", "G", "Y"]
+OCHO_VALS = ["1","2","3","4","5","6","7","8","9","+2","🚫"]
+SUITS = ["♠", "♥", "♦", "♣"]
+RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]
+ITA_SUITS = ["🪙", "🏆", "⚔️", "🪵"]
+
+def get_room(rid):
+    if rid not in rooms:
+        rooms[rid] = {"game": "menu", "players": [], "state": {}, "chat": [{"sender": "Plato", "text": "Tavolo pronto! Invita gli amici."}]}
+    return rooms[rid]
+
+def next_player(room, current_uid, skip=False):
+    uids = [p["uid"] for p in room["players"]]
+    if not uids: return None
+    if current_uid not in uids: return uids
+    step = 2 if (skip and len(uids) > 2) else 1
+    return uids[(uids.index(current_uid) + step) % len(uids)]
+
+def get_name(room, uid):
+    for p in room["players"]:
+        if p["uid"] == uid: return p["name"]
+    return "Giocatore"
+
+def add_reward(uid, name, coins=50):
+    if uid not in stats: stats[uid] = {"name": name, "coins": 150, "wins": 0}
+    stats[uid]["coins"] += coins; stats[uid]["wins"] += 1
+
+def draw_ocho():
+    if random.random() < 0.14: return {"c": "W", "v": "🌈"}
+    return {"c": random.choice(OCHO_COLS), "v": random.choice(OCHO_VALS)}
+
+def draw_bj(): return {"s": random.choice(SUITS), "r": random.choice(RANKS)}
+def draw_ita(): return {"s": random.choice(ITA_SUITS), "v": random.randint(1, 10)}
+def bj_score(hand):
+    tot, aces = 0, 0
+    for c in hand:
+        if c["r"] in ["J","Q","K"]: tot += 10
+        elif c["r"] == "A": tot += 11; aces += 1
+        else: tot += int(c["r"])
+    while tot > 21 and aces > 0:
+        tot -= 10; aces -= 1
+    return tot
+
+def check_tris(b):
+    for x,y,z in [(0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),(2,5,8),(0,4,8),(2,4,6)]:
+        if b[x] and b[x]==b[y]==b[z]: return b[x]
+    return "DRAW" if all(b) else None
+
+def check_f4(b):
+    for r in range(6):
+        for c in range(7):
+            p = b[r*7+c]
+            if not p: continue
+            if c<=3 and all(b[r*7+c+i]==p for i in range(4)): return p
+            if r<=2 and all(b[(r+i)*7+c]==p for i in range(4)): return p
+            if r<=2 and c<=3 and all(b[(r+i)*7+c+i]==p for i in range(4)): return p
+            if r>=3 and c<=3 and all(b[(r-i)*7+c+i]==p for i in range(4)): return p
+    return "DRAW" if all(b) else None
+
+def init_state(g, room):
+    plist = room["players"]
+    f_uid = plist["uid"] if plist else None
+    if g=="ocho":
+        top = {"c": random.choice(OCHO_COLS), "v": str(random.randint(1,9))}
+        hands = {p["uid"]: [draw_ocho() for _ in range(5)] for p in plist}
+        return {"top": top, "hands": hands, "turn": f_uid, "winner": None}
+    if g=="bj":
+        hands = {p["uid"]: [draw_bj(), draw_bj()] for p in plist}
+        return {"hands": hands, "done": [], "winner": None}
+    if g=="scopa":
+        table = [draw_ita() for _ in range(4)]
+        hands = {p["uid"]: [draw_ita() for _ in range(3)] for p in plist}
+        scores = {p["uid"]: 0 for p in plist}
+        return {"table": table, "hands": hands, "scores": scores, "turn": f_uid, "winner": None}
+    if g=="tris": return {"board":[None]*9, "turn":f_uid, "winner":None}
+    if g=="forza4": return {"board":[None]*42, "turn":f_uid, "winner":None}
+    if g=="navale": return {"ships":random.sample(range(25),6), "hits":[], "found":[], "turn":f_uid, "winner":None}
+    return {}
 HTML_PAGE = r"""<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Plato</title><script src="https://telegram.org"></script>
