@@ -141,8 +141,7 @@ function send(p){var x=new XMLHttpRequest();x.open("POST","/api/"+rm,true);x.set
 rg("menu",{});send({type:"sync"});setInterval(function(){send({type:"sync"});},1500);
 """
 @app.get("/")
-async def index():
-return HTMLResponse(HTML)
+async def index(): return HTMLResponse(HTML)
 @app.post("/api/{rid}")
 async def api(rid: str, req: Request):
 d = await req.json()
