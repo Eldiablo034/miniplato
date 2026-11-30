@@ -7,7 +7,7 @@ from telegram.ext import Application, CommandHandler, ContextTypes
 import uvicorn
 
 TOKEN = "9120331377:AAGhfAbd62OoyDYHhFVckkulSZ67UMzD6dA"
-WEB_APP_URL = "https://c896ff9756bf4ea4-94-163-135-172.serveousercontent.com"
+WEB_APP_URL = "https://miniplato.onrender.com"
 BOT_USERNAME = "aggbotto_bot"
 
 app = FastAPI()
