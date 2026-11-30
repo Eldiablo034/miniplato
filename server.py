@@ -6,7 +6,7 @@ from telegram.ext import Application, CommandHandler, ContextTypes
 import uvicorn
 
 TOKEN = "9120331377:AAGhfAbd62OoyDYHhFVckkulSZ67UMzD6dA"
-WEB_APP_URL = "https://miniplato.onrender.com"
+WEB_APP_URL = "https://onrender.com"
 BOT_USERNAME = "aggbotto_bot"
 
 app = FastAPI()
@@ -48,17 +48,26 @@ def init_state(g):
     if g=="ocho": return {"top":draw_card(),"hands":{"P1":[draw_card() for _ in range(5)],"P2":[draw_card() for _ in range(5)]},"turn":"P1","winner":None}
     if g=="parole": return {"word":random.choice(WORDS),"guessed":[],"errors":0,"turn":"P1","winner":None}
     return {}
-HTML_PAGE = """<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>MiniPlato</title><script src="https://telegram.org"></script><style>
-*{box-sizing:border-box}body{font-family:sans-serif;margin:0;background:#12131a;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+HTML_PAGE = """<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MiniPlato</title><script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;background:#12131a;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .hdr{background:#1c1e29;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2d3d}
 .pill{font-size:.8rem;background:#282b3b;padding:5px 10px;border-radius:20px}
-.inv{background:#0088cc;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:.8rem;cursor:pointer;text-decoration:none}
-.main{flex:1;display:flex;flex-direction:column;padding:10px;overflow:hidden}.panel{background:#1c1e29;border-radius:16px;padding:10px;margin-bottom:8px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.card{background:#262938;padding:10px 4px;border-radius:12px;cursor:pointer;border:1px solid #32364a;font-size:.82rem;font-weight:bold}
-.icon{font-size:1.6rem;display:block;margin-bottom:3px}.b3{display:grid;grid-template-columns:repeat(3,62px);gap:6px;justify-content:center;margin:8px auto}
+.inv{background:#0088cc;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:.8rem;cursor:pointer}
+.main{flex:1;display:flex;flex-direction:column;padding:10px;overflow:hidden}
+.panel{background:#1c1e29;border-radius:16px;padding:10px;margin-bottom:8px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.card{background:#262938;padding:10px 4px;border-radius:12px;cursor:pointer;border:1px solid #32364a;font-size:.82rem;font-weight:bold}
+.icon{font-size:1.6rem;display:block;margin-bottom:3px}
+.b3{display:grid;grid-template-columns:repeat(3,62px);gap:6px;justify-content:center;margin:8px auto}
 .c3{width:62px;height:62px;background:#282b3b;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:bold;cursor:pointer}
-.b4{display:grid;grid-template-columns:repeat(7,34px);gap:4px;justify-content:center;margin:6px auto}.c4{width:34px;height:34px;background:#282b3b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer}
-.b5{display:grid;grid-template-columns:repeat(5,42px);gap:4px;justify-content:center;margin:6px auto}.c5{width:42px;height:42px;background:#282b3b;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer}
+.b4{display:grid;grid-template-columns:repeat(7,34px);gap:4px;justify-content:center;margin:6px auto}
+.c4{width:34px;height:34px;background:#282b3b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer}
+.b5{display:grid;grid-template-columns:repeat(5,42px);gap:4px;justify-content:center;margin:6px auto}
+.c5{width:42px;height:42px;background:#282b3b;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer}
 .mb{display:flex;justify-content:center;gap:12px;margin-top:8px}.mbtn{font-size:2rem;padding:8px 14px;border-radius:12px;background:#282b3b;border:none;cursor:pointer}
 .hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.uno{background:#282b3b;border:2px solid #444860;border-radius:10px;padding:8px 10px;font-size:1.1rem;font-weight:bold;cursor:pointer}
 .kb{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}.key{background:#282b3b;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:.85rem;font-weight:bold;cursor:pointer}.key:disabled{opacity:.3}
@@ -68,7 +77,7 @@ HTML_PAGE = """<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><meta 
 .ni{flex:1;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#8e9297;cursor:pointer}.ni.act{color:#58a6ff;font-weight:bold}
 .rk{display:flex;justify-content:space-between;padding:8px 12px;background:#282b3b;border-radius:10px;margin-bottom:6px}.bm{background:#36394c;color:#fff;border:none;padding:4px 9px;border-radius:8px;font-size:.78rem;margin-left:5px;cursor:pointer}
 </style></head><body>
-<div class="hdr"><div class="pill" id="pi">Pronto</div><a class="inv" id="il" href="#" target="_blank" onclick="cp()">➕ Sfida Amico</a></div>
+<div class="hdr"><div class="pill" id="pi">Pronto</div><button class="inv" onclick="inv()">➕ Sfida Amico</button></div>
 <div class="main" id="tp"><div class="panel" id="ga"></div><div class="chat" id="ch"></div><div class="cin"><input id="ms" placeholder="Scrivi nella stanza..." onkeypress="if(event.key==='Enter')sm()"><button class="sbtn" onclick="sm()">Invia</button></div></div>
 <div class="main" id="tr" style="display:none;overflow-y:auto"><h3 style="margin-top:4px">🏆 Classifica</h3><div id="rl">Nessun punto.</div></div>
 <div class="nav"><div class="ni act" id="np" onclick="st('play')">🎮 Giochi (6)</div><div class="ni" id="nr" onclick="st('rank')">🏆 Classifica</div></div>
@@ -77,23 +86,71 @@ var tg=window.Telegram&&window.Telegram.WebApp;
 var u=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?tg.initDataUnsafe.user:{id:Math.floor(Math.random()*99999),first_name:"Giocatore"};
 var rm=new URLSearchParams(location.search).get("room")||"globale",role="P1",bot="aggbotto_bot",lc=0;
 if(tg){tg.ready();tg.expand();}
-function up(){var l="https://t.me"+bot+"?start="+encodeURIComponent(rm);document.getElementById("il").href="https://t.meshare/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent("Ti sfido su MiniPlato!");}
-function cp(){var l="https://t.me"+bot+"?start="+encodeURIComponent(rm);if(navigator.clipboard)navigator.clipboard.writeText(l);if(tg&&tg.showAlert)tg.showAlert("Link copiato! Incollalo al tuo amico:\n"+l);}
+function inv(){
+  var l="https://t.me"+bot+"?start="+encodeURIComponent(rm);
+  var sh="https://t.meshare/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent("Ti sfido su MiniPlato!");
+  if(tg&&tg.openTelegramLink){tg.openTelegramLink(sh);}else{window.open(sh,"_blank");}
+}
 function act(p){send(p);}
 function rg(g,s){
   var a=document.getElementById("ga"),mb='<button class="bm" onclick="act({type:\'select_game\',game:\'menu\'})">🏠</button>';
-  if(g==="menu")a.innerHTML='<div><b>Scegli un gioco ('+role+')</b></div><div class="grid"><div class="card" onclick="act({type:\'select_game\',game:\'tris\'})"><span class="icon">❌⭕</span>Tris</div><div class="card" onclick="act({type:\'select_game\',game:\'forza4\'})"><span class="icon">🔴🟡</span>Forza 4</div><div class="card" onclick="act({type:\'select_game\',game:\'morra\'})"><span class="icon">✌️✊</span>Morra</div><div class="card" onclick="act({type:\'select_game\',game:\'navale\'})"><span class="icon">🚢💥</span>Navale</div><div class="card" onclick="act({type:\'select_game\',game:\'ocho\'})"><span class="icon">🃏🎨</span>Ocho</div><div class="card" onclick="act({type:\'select_game\',game:\'parole\'})"><span class="icon">🔤😵</span>Parole</div></div>';
-  else if(g==="tris"){var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn)+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'tris\'})">🔄</button>'+mb+'</div><div class="b3">';(s.board||[]).forEach(function(c,i){h+='<div class="c3" onclick="act({type:\'move_tris\',index:'+i+'})">'+(c||"")+'</div>';});a.innerHTML=h+'</div>';}
-  else if(g==="forza4"){var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn)+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'forza4\'})">🔄</button>'+mb+'</div><div class="b4">';(s.board||[]).forEach(function(c,i){h+='<div class="c4" onclick="act({type:\'move_forza4\',col:'+(i%7)+'})">'+(c||"")+'</div>';});a.innerHTML=h+'</div>';}
-  else if(g==="morra"){var stt=s.winner?"🏆 "+s.winner+" ("+s.summary+")":"Scelte: "+Object.keys(s.choices||{}).length+"/2";a.innerHTML='<div><b>'+stt+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'morra\'})">🔄</button>'+mb+'</div><div class="mb"><button class="mbtn" onclick="act({type:\'move_morra\',choice:\'✊\'})">✊</button><button class="mbtn" onclick="act({type:\'move_morra\',choice:\'✋\'})">✋</button><button class="mbtn" onclick="act({type:\'move_morra\',choice:\'✌️\'})">✌️</button></div>';}
-  else if(g==="navale"){var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn+" ("+(s.enemyShipsHit?s.enemyShipsHit.length:0)+"/5)")+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'navale\'})">🔄</button>'+mb+'</div><div class="b5">';for(var i=0;i<25;i++){var ic="";if(s.myHits&&s.myHits.indexOf(i)!==-1)ic=(s.enemyShipsHit&&s.enemyShipsHit.indexOf(i)!==-1)?"💥":"🌊";h+='<div class="c5" onclick="act({type:\'move_navale\',index:'+i+'})">'+ic+'</div>';}a.innerHTML=h+'</div>';}
-  else if(g==="ocho"){var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn+" | Avv: "+(s.enemyCount||0))+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'ocho\'})">🔄</button>'+mb+'</div><div style="margin:8px 0;font-size:1.4rem">Tavolo: <b>'+(s.top||"")+'</b></div><div class="hand">';(s.myHand||[]).forEach(function(c,x){h+='<div class="uno" onclick="act({type:\'move_ocho\',cardIndex:'+x+'})">'+c+'</div>';});a.innerHTML=h+'<div class="uno" style="background:#3a3f58" onclick="act({type:\'move_ocho\',draw:true})">+ Pesca</div></div>';}
-  else if(g==="parole"){var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn+" | Errori: "+s.errors+"/6")+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'parole\'})">🔄</button>'+mb+'</div><div style="font-size:1.3rem;letter-spacing:3px;margin:8px 0;font-weight:bold">'+(s.masked||"")+'</div><div class="kb">';"ABCDEFGHILMNOPQRSTUVZ".split("").forEach(function(l){var dis=(s.guessed&&s.guessed.indexOf(l)!==-1)?"disabled":"";h+='<button class="key" '+dis+' onclick="act({type:\'move_parole\',letter:\''+l+'\'})">'+l+'</button>';});a.innerHTML=h+'</div>';}
+  if(g==="menu"){
+    a.innerHTML='<div><b>Scegli un gioco ('+role+')</b></div><div class="grid">'
+    +'<div class="card" onclick="act({type:\'select_game\',game:\'tris\'})"><span class="icon">❌⭕</span>Tris</div>'
+    +'<div class="card" onclick="act({type:\'select_game\',game:\'forza4\'})"><span class="icon">🔴🟡</span>Forza 4</div>'
+    +'<div class="card" onclick="act({type:\'select_game\',game:\'morra\'})"><span class="icon">✌️✊</span>Morra</div>'
+    +'<div class="card" onclick="act({type:\'select_game\',game:\'navale\'})"><span class="icon">🚢💥</span>Navale</div>'
+    +'<div class="card" onclick="act({type:\'select_game\',game:\'ocho\'})"><span class="icon">🃏🎨</span>Ocho</div>'
+    +'<div class="card" onclick="act({type:\'select_game\',game:\'parole\'})"><span class="icon">🔤😵</span>Parole</div></div>';
+  }
+  else if(g==="tris"){
+    var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn)+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'tris\'})">🔄</button>'+mb+'</div><div class="b3">';
+    (s.board||[]).forEach(function(c,i){h+='<div class="c3" onclick="act({type:\'move_tris\',index:'+i+'})">'+(c||"")+'</div>';});
+    a.innerHTML=h+'</div>';
+  } else if(g==="forza4"){
+    var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn)+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'forza4\'})">🔄</button>'+mb+'</div><div class="b4">';
+    (s.board||[]).forEach(function(c,i){h+='<div class="c4" onclick="act({type:\'move_forza4\',col:'+(i%7)+'})">'+(c||"")+'</div>';});
+    a.innerHTML=h+'</div>';
+  } else if(g==="morra"){
+    var stt=s.winner?"🏆 "+s.winner+" ("+s.summary+")":"Scelte: "+Object.keys(s.choices||{}).length+"/2";
+    a.innerHTML='<div><b>'+stt+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'morra\'})">🔄</button>'+mb+'</div>'
+    +'<div class="mb"><button class="mbtn" onclick="act({type:\'move_morra\',choice:\'✊\'})">✊</button>'
+    +'<button class="mbtn" onclick="act({type:\'move_morra\',choice:\'✋\'})">✋</button>'
+    +'<button class="mbtn" onclick="act({type:\'move_morra\',choice:\'✌️\'})">✌️</button></div>';
+  } else if(g==="navale"){
+    var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn+" ("+(s.enemyShipsHit?s.enemyShipsHit.length:0)+"/5)")+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'navale\'})">🔄</button>'+mb+'</div><div class="b5">';
+    for(var i=0;i<25;i++){var ic="";if(s.myHits&&s.myHits.indexOf(i)!==-1)ic=(s.enemyShipsHit&&s.enemyShipsHit.indexOf(i)!==-1)?"💥":"🌊";h+='<div class="c5" onclick="act({type:\'move_navale\',index:'+i+'})">'+ic+'</div>';}
+    a.innerHTML=h+'</div>';
+  } else if(g==="ocho"){
+    var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn+" | Avv: "+(s.enemyCount||0))+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'ocho\'})">🔄</button>'+mb+'</div>';
+    h+='<div style="margin:8px 0;font-size:1.4rem">Tavolo: <b>'+(s.top||"")+'</b></div><div class="hand">';
+    (s.myHand||[]).forEach(function(c,x){h+='<div class="uno" onclick="act({type:\'move_ocho\',cardIndex:'+x+'})">'+c+'</div>';});
+    a.innerHTML=h+'<div class="uno" style="background:#3a3f58" onclick="act({type:\'move_ocho\',draw:true})">+ Pesca</div></div>';
+  } else if(g==="parole"){
+    var h='<div><b>'+(s.winner?"🏆 "+s.winner:"Turno: "+s.turn+" | Errori: "+s.errors+"/6")+'</b><button class="bm" onclick="act({type:\'select_game\',game:\'parole\'})">🔄</button>'+mb+'</div>';
+    h+='<div style="font-size:1.3rem;letter-spacing:3px;margin:8px 0;font-weight:bold">'+(s.masked||"")+'</div><div class="kb">';
+    "ABCDEFGHILMNOPQRSTUVZ".split("").forEach(function(l){var dis=(s.guessed&&s.guessed.indexOf(l)!==-1)?"disabled":"";h+='<button class="key" '+dis+' onclick="act({type:\'move_parole\',letter:\''+l+'\'})">'+l+'</button>';});
+    a.innerHTML=h+'</div>';
+  }
 }
-function send(p){var x=new XMLHttpRequest();x.open("POST","/api/action/"+encodeURIComponent(rm),true);x.setRequestHeader("Content-Type","application/json");x.onreadystatechange=function(){if(x.readyState===4&&x.status===200){var d=JSON.parse(x.responseText);role=d.role;if(d.botUsername)bot=d.botUsername;up();document.getElementById("pi").innerText="P1: "+(d.players.P1||"Libero")+" vs P2: "+(d.players.P2||"Libero");rg(d.game,d.state);if(d.chat.length!==lc){lc=d.chat.length;var c=document.getElementById("ch");c.innerHTML=d.chat.map(function(m){return'<div class="msg"><span class="snd">'+m.sender+':</span> '+m.text+'</div>';}).join("");c.scrollTop=c.scrollHeight;}var e=Object.entries(d.leaderboard||{}).sort(function(a,b){return b-a;});if(e.length)document.getElementById("rl").innerHTML=e.map(function(k,i){return'<div class="rk"><span>#'+(i+1)+' '+k+'</span><strong>'+k+' pt</strong></div>';}).join("");}};x.send(JSON.stringify(Object.assign({uid:u.id,name:u.first_name},p)));}
+function send(p){
+  var x=new XMLHttpRequest();x.open("POST","/api/action/"+encodeURIComponent(rm),true);
+  x.setRequestHeader("Content-Type","application/json");
+  x.onreadystatechange=function(){
+    if(x.readyState===4&&x.status===200){
+      var d=JSON.parse(x.responseText);role=d.role;if(d.botUsername)bot=d.botUsername;
+      document.getElementById("pi").innerText="P1: "+(d.players.P1||"Libero")+" vs P2: "+(d.players.P2||"Libero");
+      rg(d.game,d.state);
+      if(d.chat.length!==lc){lc=d.chat.length;var c=document.getElementById("ch");c.innerHTML=d.chat.map(function(m){return'<div class="msg"><span class="snd">'+m.sender+':</span> '+m.text+'</div>';}).join("");c.scrollTop=c.scrollHeight;}
+      var e=Object.entries(d.leaderboard||{}).sort(function(a,b){return b-a;});
+      if(e.length)document.getElementById("rl").innerHTML=e.map(function(k,i){return'<div class="rk"><span>#'+(i+1)+' '+k+'</span><strong>'+k+' pt</strong></div>';}).join("");
+    }
+  };
+  x.send(JSON.stringify(Object.assign({uid:u.id,name:u.first_name},p)));
+}
 function st(t){document.getElementById("tp").style.display=t==="play"?"flex":"none";document.getElementById("tr").style.display=t==="rank"?"block":"none";document.getElementById("np").className=t==="play"?"ni act":"ni";document.getElementById("nr").className=t==="rank"?"ni act":"ni";}
 function sm(){var i=document.getElementById("ms");if(i.value.trim()){send({type:"chat",text:i.value});i.value="";}}
-up();rg("menu",{});send({type:"sync"});setInterval(function(){send({type:"sync"});},1500);
+rg("menu",{});send({type:"sync"});setInterval(function(){send({type:"sync"});},1500);
 </script></body></html>"""
 @app.get("/")
 async def index(): return HTMLResponse(HTML_PAGE)
