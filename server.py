@@ -6,8 +6,8 @@ from telegram.ext import Application, CommandHandler, ContextTypes
 import uvicorn
 
 TOKEN = "9120331377:AAGhfAbd62OoyDYHhFVckkulSZ67UMzD6dA"
-WEB_APP_URL = "https://miniplato.onrender.com"
-BOT_USERNAME = "pletoplatobot"
+WEB_APP_URL = "https://onrender.com"
+BOT_USERNAME = "aggbotto_bot"
 
 app = FastAPI()
 rooms, stats = {}, {}
@@ -144,7 +144,7 @@ body{font-family:sans-serif;margin:0;background:#0c0d14;color:#fff;display:flex;
   <div class="mbox">
     <h3 style="margin:0 0 6px">👥 Invita Amici</h3>
     <div style="font-size:.82rem;color:#aaa;margin-bottom:10px">Stanza: <b id="rm-code" style="color:#fff"></b></div>
-    <button class="mbtn2" style="background:#0088cc;color:#fff" onclick="shareTg()">📤 Scegli Amico su Telegram</button>
+    <a id="tg-share-link" class="mbtn2" style="background:#0088cc;color:#fff;text-decoration:none" href="#">📤 Scegli Amico su Telegram</a>
     <button class="mbtn2" style="background:#2a9d8f;color:#fff" id="cp-btn" onclick="copyLink()">📋 Copia Link Diretto</button>
     <div style="display:flex;gap:6px;margin-top:10px">
       <input id="join-code" placeholder="Incolla codice stanza..." style="padding:8px 12px;font-size:.85rem">
@@ -161,7 +161,7 @@ var rm=startParam||new URLSearchParams(location.search).get("room")||"plato_"+Ma
 var bot="aggbotto_bot",lc=0,wildIdx=-1;
 if(tg){tg.ready();tg.expand();}
 function getLink(){return "https://t.me"+bot+"?start="+encodeURIComponent(rm);}
-function openInv(){document.getElementById("rm-code").innerText=rm;document.getElementById("inv-modal").style.display="flex";}
+function openInv(){document.getElementById("rm-code").innerText=rm;document.getElementById("tg-share-link").href="https://t.me"+encodeURIComponent(getLink())+"&text="+encodeURIComponent("🎲 Ti sfido su Plato! Entra nella mia stanza:");document.getElementById("inv-modal").style.display="flex";}
 function closeInv(){document.getElementById("inv-modal").style.display="none";}
 function shareTg(){
   var shareUrl="https://t.meshare/url?url="+encodeURIComponent(getLink())+"&text="+encodeURIComponent("🎲 Ti sfido su Plato! Entra nella mia stanza:");
