@@ -48,7 +48,7 @@ def init_state(g):
     if g=="ocho": return {"top":draw_card(),"hands":{"P1":[draw_card() for _ in range(5)],"P2":[draw_card() for _ in range(5)]},"turn":"P1","winner":None}
     if g=="parole": return {"word":random.choice(WORDS),"guessed":[],"errors":0,"turn":"P1","winner":None}
     return {}
-HTML_PAGE = """<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
+HTML_PAGE = r"""<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MiniPlato</title><script src="https://telegram.org"></script>
 <style>
