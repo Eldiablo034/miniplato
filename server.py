@@ -7,7 +7,7 @@ import uvicorn
 
 TOKEN = "9120331377:AAGhfAbd62OoyDYHhFVckkulSZ67UMzD6dA"
 WEB_APP_URL = "https://miniplato.onrender.com"
-BOT_USERNAME = "aggbotto_bot"
+BOT_USERNAME = "pletoplatobot"
 
 app = FastAPI()
 rooms, stats = {}, {}
